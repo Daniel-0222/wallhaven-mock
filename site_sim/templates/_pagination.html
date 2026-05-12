@@ -1,0 +1,32 @@
+{% if total_pages is defined and total_pages > 1 %}
+<nav class="pagination">
+    {% if page > 1 %}
+    <a href="?{{ pagination_query(page - 1) }}" class="page-link page-prev">&laquo; Prev</a>
+    {% endif %}
+
+    {% set start_page = [1, page - 2]|max %}
+    {% set end_page = [total_pages, page + 2]|min %}
+
+    {% if start_page > 1 %}
+    <a href="?{{ pagination_query(1) }}" class="page-link">1</a>
+    {% if start_page > 2 %}
+    <span class="page-ellipsis">&hellip;</span>
+    {% endif %}
+    {% endif %}
+
+    {% for p in range(start_page, end_page + 1) %}
+    <a href="?{{ pagination_query(p) }}" class="page-link {% if p == page %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+
+    {% if end_page < total_pages %}
+    {% if end_page < total_pages - 1 %}
+    <span class="page-ellipsis">&hellip;</span>
+    {% endif %}
+    <a href="?{{ pagination_query(total_pages) }}" class="page-link">{{ total_pages }}</a>
+    {% endif %}
+
+    {% if page < total_pages %}
+    <a href="?{{ pagination_query(page + 1) }}" class="page-link page-next">Next &raquo;</a>
+    {% endif %}
+</nav>
+{% endif %}

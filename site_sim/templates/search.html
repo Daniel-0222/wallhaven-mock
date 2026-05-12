@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="search-filters">
+        <form class="filter-form" action="{{ url_for('search') }}" method="get" id="search-filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Search</label>
+                    <input type="text" name="q" value="{{ query }}" class="filter-input" placeholder="Search tags...">
+                </div>
+            </div>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Categories</label>
+                    <div class="toggle-group" id="category-toggles">
+                        <button type="button" class="toggle-btn cat-general {% if not params.get('categories') or 'general' in params.get('categories', '') %}active{% endif %}" data-value="general">General</button>
+                        <button type="button" class="toggle-btn cat-anime {% if not params.get('categories') or 'anime' in params.get('categories', '') %}active{% endif %}" data-value="anime">Anime</button>
+                        <button type="button" class="toggle-btn cat-people {% if not params.get('categories') or 'people' in params.get('categories', '') %}active{% endif %}" data-value="people">People</button>
+                    </div>
+                    <input type="hidden" name="categories" id="categories-input" value="{{ params.get('categories', 'general,anime,people') }}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Purity</label>
+                    <div class="toggle-group" id="purity-toggles">
+                        <button type="button" class="toggle-btn purity-sfw {% if not params.get('purity') or 'sfw' in params.get('purity', '') %}active{% endif %}" data-value="sfw">SFW</button>
+                        <button type="button" class="toggle-btn purity-sketchy {% if 'sketchy' in params.get('purity', '') %}active{% endif %}" data-value="sketchy">Sketchy</button>
+                    </div>
+                    <input type="hidden" name="purity" id="purity-input" value="{{ params.get('purity', 'sfw') }}">
+                </div>
+            </div>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Sorting</label>
+                    <select name="sorting" class="filter-select">
+                        <option value="date_added" {% if params.get('sorting') == 'date_added' %}selected{% endif %}>Date Added</option>
+                        <option value="relevance" {% if params.get('sorting') == 'relevance' %}selected{% endif %}>Relevance</option>
+                        <option value="random" {% if params.get('sorting') == 'random' %}selected{% endif %}>Random</option>
+                        <option value="views" {% if params.get('sorting') == 'views' %}selected{% endif %}>Views</option>
+                        <option value="favorites" {% if params.get('sorting') == 'favorites' %}selected{% endif %}>Favorites</option>
+                        <option value="toplist" {% if params.get('sorting') == 'toplist' %}selected{% endif %}>Top List</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Order</label>
+                    <select name="order" class="filter-select">
+                        <option value="desc" {% if params.get('order', 'desc') == 'desc' %}selected{% endif %}>Descending</option>
+                        <option value="asc" {% if params.get('order') == 'asc' %}selected{% endif %}>Ascending</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">At Least</label>
+                    <select name="atleast" class="filter-select">
+                        <option value="">Any Resolution</option>
+                        <option value="1920x1080" {% if params.get('atleast') == '1920x1080' %}selected{% endif %}>1920x1080</option>
+                        <option value="2560x1440" {% if params.get('atleast') == '2560x1440' %}selected{% endif %}>2560x1440</option>
+                        <option value="3840x2160" {% if params.get('atleast') == '3840x2160' %}selected{% endif %}>3840x2160</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Ratios</label>
+                    <select name="ratios" class="filter-select">
+                        <option value="">Any Ratio</option>
+                        <option value="16x9" {% if params.get('ratios') == '16x9' %}selected{% endif %}>16x9</option>
+                        <option value="16x10" {% if params.get('ratios') == '16x10' %}selected{% endif %}>16x10</option>
+                        <option value="21x9" {% if params.get('ratios') == '21x9' %}selected{% endif %}>21x9</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-row filter-actions">
+                <button type="submit" class="btn btn-accent">Apply Filters</button>
+                <a href="{{ url_for('search') }}" class="btn btn-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="search-results">
+        <div class="results-header">
+            <h2 class="results-title">
+                {% if query %}
+                Results for "{{ query }}"
+                {% else %}
+                All Wallpapers
+                {% endif %}
+                <span class="results-count">({{ total }} found)</span>
+            </h2>
+        </div>
+        {% include "_wallpaper_grid.html" %}
+        {% if total_pages > 1 %}
+        <nav class="pagination">
+            {% if page > 1 %}
+            <a href="{{ url_for('search', **dict(params, page=page-1)) }}" class="page-link page-prev">&laquo; Prev</a>
+            {% endif %}
+            {% for p in range([1, page-2]|max, [total_pages, page+2]|min + 1) %}
+            <a href="{{ url_for('search', **dict(params, page=p)) }}" class="page-link {% if p == page %}active{% endif %}">{{ p }}</a>
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('search', **dict(params, page=page+1)) }}" class="page-link page-next">Next &raquo;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

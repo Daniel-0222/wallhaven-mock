@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Hot Wallpapers{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h1 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" style="vertical-align: middle; margin-right: 8px;"><path d="M12 2c0 6-8 8-8 14a8 8 0 0 0 16 0c0-6-8-8-8-14z"/></svg>
+                Hot Wallpapers
+            </h1>
+            <span class="results-count">{{ total }} wallpapers trending this month</span>
+        </div>
+        {% include "_wallpaper_grid.html" %}
+        {% if total_pages > 1 %}
+        <nav class="pagination">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}" class="page-link page-prev">&laquo; Prev</a>
+            {% endif %}
+            {% for p in range([1, page-2]|max, [total_pages, page+2]|min + 1) %}
+            <a href="?page={{ p }}" class="page-link {% if p == page %}active{% endif %}">{{ p }}</a>
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}" class="page-link page-next">Next &raquo;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

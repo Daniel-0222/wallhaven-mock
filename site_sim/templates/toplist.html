@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Top Wallpapers{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h1 class="section-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#feca57" stroke-width="2" style="vertical-align: middle; margin-right: 8px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Top Wallpapers
+            </h1>
+            <span class="results-count">{{ total }} wallpapers</span>
+        </div>
+
+        <div class="timerange-tabs">
+            {% set ranges = [('1d', '1 Day'), ('3d', '3 Days'), ('1w', '1 Week'), ('1M', '1 Month'), ('3M', '3 Months'), ('6M', '6 Months'), ('1y', '1 Year')] %}
+            {% for val, label in ranges %}
+            <a href="{{ url_for('toplist', timerange=val) }}" class="timerange-tab {% if timerange == val %}active{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        {% include "_wallpaper_grid.html" %}
+        {% if total_pages > 1 %}
+        <nav class="pagination">
+            {% if page > 1 %}
+            <a href="?timerange={{ timerange }}&page={{ page - 1 }}" class="page-link page-prev">&laquo; Prev</a>
+            {% endif %}
+            {% for p in range([1, page-2]|max, [total_pages, page+2]|min + 1) %}
+            <a href="?timerange={{ timerange }}&page={{ p }}" class="page-link {% if p == page %}active{% endif %}">{{ p }}</a>
+            {% endfor %}
+            {% if page < total_pages %}
+            <a href="?timerange={{ timerange }}&page={{ page + 1 }}" class="page-link page-next">Next &raquo;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

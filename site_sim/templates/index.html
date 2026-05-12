@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Wallpaper Search Engine{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">The best wallpapers on the Net!</h1>
+        <form class="hero-search-form" action="{{ url_for('search') }}" method="get">
+            <div class="hero-search-box">
+                <input type="text" name="q" placeholder="Search for wallpapers..." class="hero-search-input" id="hero-search-input" autocomplete="off">
+                <button type="submit" class="hero-search-btn">Search</button>
+            </div>
+            <div class="hero-search-suggestions" id="search-suggestions" style="display:none;"></div>
+        </form>
+        <div class="hero-stats">
+            <span class="hero-stat">{{ wallpapers|length }}+ wallpapers</span>
+            <span class="hero-stat-sep">&bull;</span>
+            <span class="hero-stat">{{ popular_tags|length }}+ tags</span>
+        </div>
+    </div>
+</section>
+
+<section class="popular-tags-section">
+    <div class="section-container">
+        <h2 class="section-title">Popular Tags</h2>
+        <div class="tags-cloud">
+            {% for tag in popular_tags %}
+            <a href="{{ url_for('tag_view', tag_id=tag.id) }}" class="tag-pill">
+                {{ tag.name }}
+                <span class="tag-count">{{ tag.wallpaper_count }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="latest-section">
+    <div class="section-container">
+        <div class="section-header">
+            <h2 class="section-title">Latest Wallpapers</h2>
+            <a href="{{ url_for('latest') }}" class="section-more">View All &rarr;</a>
+        </div>
+        {% include "_wallpaper_grid.html" %}
+    </div>
+</section>
+{% endblock %}

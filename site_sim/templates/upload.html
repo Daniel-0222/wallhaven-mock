@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Wallpaper{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="section-container">
+        <h1 class="section-title">Upload Wallpaper</h1>
+
+        {% if not current_user %}
+        <div class="auth-prompt">
+            <p>You need to <a href="{{ url_for('login') }}">log in</a> to upload wallpapers.</p>
+        </div>
+        {% else %}
+        <form class="upload-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" class="form-input" placeholder="Wallpaper title..." required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="general">General</option>
+                        <option value="anime">Anime</option>
+                        <option value="people">People</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Purity</label>
+                    <select name="purity" class="form-select">
+                        <option value="sfw">SFW</option>
+                        <option value="sketchy">Sketchy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Width</label>
+                    <input type="number" name="resolution_width" class="form-input" value="1920" min="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Height</label>
+                    <input type="number" name="resolution_height" class="form-input" value="1080" min="100">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Tags (comma separated)</label>
+                <input type="text" name="tags" class="form-input" placeholder="nature, landscape, mountains..." id="upload-tags-input" autocomplete="off">
+                <div class="tag-suggestions" id="upload-tag-suggestions" style="display:none;"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Image File</label>
+                <div class="file-upload-area">
+                    <div class="file-upload-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <p>Drag &amp; drop an image or click to browse</p>
+                        <p class="file-upload-hint">A placeholder image will be generated automatically</p>
+                    </div>
+                    <input type="file" name="image" class="file-upload-input" accept="image/*">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-accent btn-lg">Upload Wallpaper</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

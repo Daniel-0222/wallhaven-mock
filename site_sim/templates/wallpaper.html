@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Wallpaper #{{ wallpaper.id }}{% endblock %}
+
+{% block content %}
+<div class="wallpaper-detail">
+    <div class="wallpaper-showcase">
+        <div class="wallpaper-image-container">
+            <img src="{{ wallpaper.file_url }}" alt="Wallpaper {{ wallpaper.id }}" class="wallpaper-full-img">
+        </div>
+    </div>
+
+    <div class="wallpaper-sidebar">
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Wallpaper Info</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">ID</span>
+                    <span class="info-value">#{{ wallpaper.id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Resolution</span>
+                    <span class="info-value">{{ wallpaper.resolution_width }}x{{ wallpaper.resolution_height }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">File Size</span>
+                    <span class="info-value">{{ wallpaper.file_size|filesizeformat }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Category</span>
+                    <span class="info-value cat-badge cat-{{ wallpaper.category }}">{{ wallpaper.category|capitalize }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Purity</span>
+                    <span class="info-value purity-badge purity-{{ wallpaper.purity }}">{{ wallpaper.purity|upper }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Views</span>
+                    <span class="info-value">{{ wallpaper.views|numberformat }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Favorites</span>
+                    <span class="info-value">{{ wallpaper.favorites_count|numberformat }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Uploaded</span>
+                    <span class="info-value">{{ wallpaper.upload_date|timeago }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if uploader %}
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Uploader</h3>
+            <a href="{{ url_for('user_profile', username=uploader.username) }}" class="uploader-card">
+                <img src="{{ uploader.avatar_url }}" alt="{{ uploader.username }}" class="uploader-avatar">
+                <span class="uploader-name">{{ uploader.username }}</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Actions</h3>
+            <div class="action-buttons">
+                <button class="btn btn-favorite {% if is_favorited %}favorited{% endif %}" id="fav-btn" data-wallpaper-id="{{ wallpaper.id }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if is_favorited %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span>{{ 'Favorited' if is_favorited else 'Favorite' }}</span>
+                </button>
+                <a href="{{ wallpaper.file_url }}" class="btn btn-download" target="_blank">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Download</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Tags</h3>
+            <div class="tag-list">
+                {% for tag in tags %}
+                <a href="{{ url_for('tag_view', tag_id=tag.id) }}" class="tag-pill">{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if colors %}
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Colors</h3>
+            <div class="color-list">
+                {% for color in colors %}
+                <span class="color-swatch" style="background-color: {{ color }}" title="{{ color }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if related %}
+<section class="related-section">
+    <div class="section-container">
+        <h2 class="section-title">Related Wallpapers</h2>
+        <div class="wallpaper-grid">
+            {% for wp in related %}
+            <div class="wallpaper-card" data-category="{{ wp.category }}">
+                <a href="{{ url_for('wallpaper_detail', wallpaper_id=wp.id) }}" class="card-link">
+                    <div class="card-thumb">
+                        <img src="{{ wp.thumbnail_url }}" alt="Wallpaper {{ wp.id }}" loading="lazy" class="card-img">
+                        <div class="card-overlay">
+                            <span class="card-resolution">{{ wp.resolution_width }}x{{ wp.resolution_height }}</span>
+                        </div>
+                        <span class="card-category cat-{{ wp.category }}">{{ wp.category|capitalize }}</span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

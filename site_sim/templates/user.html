@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.username }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="user-profile-page">
+    <div class="user-header">
+        <div class="user-header-content">
+            <img src="{{ profile_user.avatar_url }}" alt="{{ profile_user.username }}" class="user-avatar-lg">
+            <div class="user-info">
+                <h1 class="user-name">{{ profile_user.username }}</h1>
+                <div class="user-meta">
+                    <span class="user-meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Joined {{ profile_user.join_date }}
+                    </span>
+                    <span class="user-meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        {{ profile_user.uploads_count }} uploads
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-container">
+        <div class="profile-tabs">
+            <a href="{{ url_for('user_profile', username=profile_user.username, tab='uploads') }}" class="profile-tab {% if active_tab == 'uploads' %}active{% endif %}">
+                Uploads <span class="tab-count">{{ uploads|length }}</span>
+            </a>
+            <a href="{{ url_for('user_profile', username=profile_user.username, tab='favorites') }}" class="profile-tab {% if active_tab == 'favorites' %}active{% endif %}">
+                Favorites <span class="tab-count">{{ favorites|length }}</span>
+            </a>
+            <a href="{{ url_for('user_profile', username=profile_user.username, tab='collections') }}" class="profile-tab {% if active_tab == 'collections' %}active{% endif %}">
+                Collections <span class="tab-count">{{ collections|length }}</span>
+            </a>
+        </div>
+
+        {% if active_tab == 'uploads' %}
+        <div class="tab-content">
+            {% set wallpapers = uploads %}
+            {% include "_wallpaper_grid.html" %}
+        </div>
+        {% elif active_tab == 'favorites' %}
+        <div class="tab-content">
+            {% set wallpapers = favorites %}
+            {% include "_wallpaper_grid.html" %}
+        </div>
+        {% elif active_tab == 'collections' %}
+        <div class="tab-content">
+            <div class="collections-grid">
+                {% for coll in collections %}
+                <a href="{{ url_for('collection_view', collection_id=coll.id) }}" class="collection-card">
+                    <div class="collection-card-content">
+                        <h3 class="collection-name">{{ coll.name }}</h3>
+                        <p class="collection-desc">{{ coll.description }}</p>
+                        <div class="collection-meta">
+                            <span>{{ coll.created_at|timeago }}</span>
+                            {% if not coll.is_public %}
+                            <span class="collection-private">Private</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+                {% else %}
+                <p class="no-results">No collections yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
